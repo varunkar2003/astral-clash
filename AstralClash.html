@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Astral Clash — Aerial Fighter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <div id="ui"></div>
+  <div id="hint" class="hint hidden"></div>
+</div>
+
+<!-- Import map: lets the ES-module Three build + addons (GLTFLoader) load from CDN, no npm -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<!-- Bootstrap: expose THREE + loaders as globals, THEN load the (classic) game scripts in order -->
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
+  window.THREE = THREE;
+  window.GLTFLoader = GLTFLoader;
+  window.SkeletonClone = skeletonClone;
+
+  const files = [
+    'js/assets.js', 'js/characters.js', 'js/modelbuilder.js', 'js/arena.js',
+    'js/effects.js', 'js/fighter.js', 'js/ai.js', 'js/ui.js', 'js/engine.js',
+  ];
+  for (const src of files) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = false;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Failed to load ' + src));
+      document.body.appendChild(s);
+    });
+  }
+</script>
+</body>
+</html>
